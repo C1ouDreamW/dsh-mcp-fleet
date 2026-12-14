@@ -37,6 +37,12 @@ jobs:
         run: |
           node -e '
             const { version } = require("./package.json");
+            // A tag push names the version to release; a manual dispatch has
+            // only a branch, so the manifest names it.
+            if (process.env.GITHUB_REF_TYPE !== "tag") {
+              console.log(`manual run on ${process.env.GITHUB_REF_NAME}; releasing ${version} from the manifest`);
+              process.exit(0);
+            }
             const tag = process.env.GITHUB_REF_NAME.replace(/^v/, "");
             if (tag !== version) {
               console.error(`tag ${process.env.GITHUB_REF_NAME} does not match package.json version ${version}`);
