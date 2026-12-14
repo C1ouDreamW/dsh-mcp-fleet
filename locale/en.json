@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "MCP console",
+    "description": "List, add, edit, toggle, restart, and probe MCP servers from Settings, written to the current profile's patch layer.",
+    "detail": "docs/DETAIL.md"
+  },
+  "section": {
+    "nav": "MCP console"
+  }
+}

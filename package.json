@@ -1,0 +1,52 @@
+{
+  "name": "dsh-mcp-console",
+  "version": "0.1.0",
+  "description": "MCP server console for DeepSeek Harness 0.3.x: a Settings page that lists, adds, edits, toggles, probes, restarts, and removes MCP servers through ctx.mcpManager, ctx.configEditor, and ctx.pluginManager.",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/check.mjs && node test/host.test.mjs"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}

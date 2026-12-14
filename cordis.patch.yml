@@ -1,0 +1,11 @@
+# dsh-mcp-console bundle patch.
+#
+# One row, two halves:
+#   - the Host half (lib/index.js) serves the management API on the loopback
+#     Web server and owns every write through ctx.configEditor;
+#   - the `dsh.client` declaration in package.json makes the Web app load
+#     lib/client.js, which registers the "MCP 控制台" page in the Settings
+#     sidebar.
+- insert:
+    - id: mcp-console
+      name: dsh-mcp-console

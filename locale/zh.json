@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "MCP 控制台",
+    "description": "在设置里查看、添加、编辑、启停、重启与探活 MCP 服务器，写入当前 profile 的补丁层。",
+    "detail": "docs/DETAIL.md"
+  },
+  "section": {
+    "nav": "MCP 控制台"
+  }
+}

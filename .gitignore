@@ -1,0 +1,15 @@
+# dependencies
+node_modules/
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# local previews and scratch
+/scratch/
+*.tgz
