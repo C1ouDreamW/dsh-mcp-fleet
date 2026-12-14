@@ -54,11 +54,19 @@ jobs:
       - name: Skip when this version is already on the registry
         id: check
         run: |
-          if npm view "$(node -p 'require("./package.json").name')\\@$(node -p 'require("./package.json").version')" version >/dev/null 2>&1; then
+          name=$(node -p 'require("./package.json").name')
+          version=$(node -p 'require("./package.json").version')
+          # Ask the registry document directly: `npm view` serves a cached
+          # packument that can still lack a version published minutes ago,
+          # which would make this job try to re-publish an existing version.
+          status=$(curl -s -o /dev/null -w '%{http_code}' -H 'Cache-Control: no-cache' \
+            "https://registry.npmjs.org/$name/$version")
+          if [ "$status" = "200" ]; then
             echo "published=true" >> "$GITHUB_OUTPUT"
-            echo "already published; nothing to do"
+            echo "registry already serves $name@$version; nothing to publish"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
+            echo "registry has no $name@$version (HTTP $status); this run publishes it"
           fi
 
       - name: Publish
