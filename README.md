@@ -1,4 +1,4 @@
-# dsh-mcp-console
+# dsh-mcp-fleet
 
 MCP 服务器控制台 for DeepSeek Harness **0.3.x**（在 `0.3.0-rc.1` 上验证）。
 在 **设置 → MCP 控制台** 里查看、添加、编辑、启停、重启与探活 MCP 服务器。
@@ -11,7 +11,7 @@ MCP 服务器控制台 for DeepSeek Harness **0.3.x**（在 `0.3.0-rc.1` 上验�
 ## 安装
 
 本地目录安装：**插件 → Add plugin**，选择本目录；或用插件管理器以绝对路径安装。
-安装后在 **插件** 里确认 `dsh-mcp-console` 这一行已启用，再打开 **设置 → MCP 控制台**。
+安装后在 **插件** 里确认 `dsh-mcp-fleet` 这一行已启用，再打开 **设置 → MCP 控制台**。
 
 ## 开发
 

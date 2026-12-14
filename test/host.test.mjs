@@ -154,10 +154,10 @@ const tools = [
   { name: 'bash', description: 'Run a command' },
 ];
 
-check('the route is a prefix route on /mcp-console', () => {
+check('the route is a prefix route on /mcp-fleet', () => {
   const { route } = fakeContext({});
   assert.equal(route.value.kind, 'prefix');
-  assert.equal(route.value.path, '/mcp-console');
+  assert.equal(route.value.path, '/mcp-fleet');
   assert.equal(typeof route.value.handler, 'function');
 });
 
@@ -173,7 +173,7 @@ check('GET /list lists both row generations with their status', async () => {
     ],
     tools,
   });
-  const { status, payload } = await call(route.value.handler, 'GET', '/mcp-console/list?lang=zh');
+  const { status, payload } = await call(route.value.handler, 'GET', '/mcp-fleet/list?lang=zh');
   assert.equal(status, 200);
   assert.equal(payload.ok, true);
   assert.equal(payload.lang, 'zh');
@@ -199,16 +199,16 @@ check('GET /list lists both row generations with their status', async () => {
 
 check('GET /list expands tool rows only when asked', async () => {
   const { route } = fakeContext({ entries: [{ entry: serverRow }], servers: [{ name: 'docs', status: { state: 'connected', toolCount: 2, connectedAt: 1 } }], tools });
-  const plain = await call(route.value.handler, 'GET', '/mcp-console/list');
+  const plain = await call(route.value.handler, 'GET', '/mcp-fleet/list');
   assert.equal(plain.payload.rows[0].tools, undefined);
-  const expanded = await call(route.value.handler, 'GET', '/mcp-console/list?expand=1');
+  const expanded = await call(route.value.handler, 'GET', '/mcp-fleet/list?expand=1');
   assert.deepEqual(expanded.payload.rows[0].tools.map((tool) => tool.name), ['search', 'fetch']);
   assert.equal(expanded.payload.rows[0].tools[0].description, 'Search the docs');
 });
 
 check('POST /save inserts a new manager server row', async () => {
   const { route, calls } = fakeContext({});
-  const { status, payload } = await call(route.value.handler, 'POST', '/mcp-console/save?lang=zh', {
+  const { status, payload } = await call(route.value.handler, 'POST', '/mcp-fleet/save?lang=zh', {
     name: 'weather',
     transport: 'stdio',
     command: 'uvx',
@@ -234,7 +234,7 @@ check('POST /save inserts a new manager server row', async () => {
 
 check('POST /save edits an existing manager row by replacing its config', async () => {
   const { route, calls } = fakeContext({ entries: [{ entry: serverRow }] });
-  const { status, payload } = await call(route.value.handler, 'POST', '/mcp-console/save', {
+  const { status, payload } = await call(route.value.handler, 'POST', '/mcp-fleet/save', {
     rowId: 'mcp-server-docs',
     name: 'docs',
     transport: 'stdio',
@@ -254,7 +254,7 @@ check('POST /save edits an existing manager row by replacing its config', async 
 
 check('POST /save merges into a client row so its own required fields survive', async () => {
   const { route, calls } = fakeContext({ entries: [{ entry: clientRow }] });
-  const { status } = await call(route.value.handler, 'POST', '/mcp-console/save', {
+  const { status } = await call(route.value.handler, 'POST', '/mcp-fleet/save', {
     rowId: 'rea-mcp',
     name: 'rea',
     transport: 'stdio',
@@ -270,13 +270,13 @@ check('POST /save merges into a client row so its own required fields survive', 
 
 check('POST /save refuses a bad name and an empty command', async () => {
   const { route, calls } = fakeContext({});
-  const badName = await call(route.value.handler, 'POST', '/mcp-console/save?lang=en', { name: 'has space', transport: 'stdio', command: 'x' });
+  const badName = await call(route.value.handler, 'POST', '/mcp-fleet/save?lang=en', { name: 'has space', transport: 'stdio', command: 'x' });
   assert.equal(badName.status, 400);
   assert.match(badName.payload.error, /1–32 letters/);
-  const noCommand = await call(route.value.handler, 'POST', '/mcp-console/save?lang=zh', { name: 'ok', transport: 'stdio', command: '  ' });
+  const noCommand = await call(route.value.handler, 'POST', '/mcp-fleet/save?lang=zh', { name: 'ok', transport: 'stdio', command: '  ' });
   assert.equal(noCommand.status, 400);
   assert.match(noCommand.payload.error, /可执行命令/);
-  const noUrl = await call(route.value.handler, 'POST', '/mcp-console/save?lang=zh', { name: 'ok2', transport: 'streamable-http', url: '' });
+  const noUrl = await call(route.value.handler, 'POST', '/mcp-fleet/save?lang=zh', { name: 'ok2', transport: 'streamable-http', url: '' });
   assert.equal(noUrl.status, 400);
   assert.match(noUrl.payload.error, /URL/);
   assert.equal(calls.length, 0);
@@ -284,14 +284,14 @@ check('POST /save refuses a bad name and an empty command', async () => {
 
 check('POST /save refuses a duplicate name', async () => {
   const { route } = fakeContext({ entries: [{ entry: serverRow }] });
-  const { status, payload } = await call(route.value.handler, 'POST', '/mcp-console/save?lang=zh', { name: 'docs', transport: 'stdio', command: 'node' });
+  const { status, payload } = await call(route.value.handler, 'POST', '/mcp-fleet/save?lang=zh', { name: 'docs', transport: 'stdio', command: 'node' });
   assert.equal(status, 400);
   assert.match(payload.error, /同名/);
 });
 
 check('POST /toggle addresses the composed entry identity', async () => {
   const { route, calls } = fakeContext({ entries: [{ entry: clientRow }] });
-  const { status, payload } = await call(route.value.handler, 'POST', '/mcp-console/toggle?lang=zh', { rowId: 'rea-mcp', enabled: true });
+  const { status, payload } = await call(route.value.handler, 'POST', '/mcp-fleet/toggle?lang=zh', { rowId: 'rea-mcp', enabled: true });
   assert.equal(status, 200);
   assert.equal(payload.action, 'enabled');
   assert.deepEqual(calls.find((call_) => call_.op === 'setPluginEnabled'), {
@@ -303,29 +303,29 @@ check('POST /toggle addresses the composed entry identity', async () => {
 
 check('POST /remove deletes a page-inserted row and reports a bundle refusal', async () => {
   const { route, calls } = fakeContext({ entries: [{ entry: serverRow }] });
-  const ok = await call(route.value.handler, 'POST', '/mcp-console/remove?lang=zh', { rowId: 'mcp-server-docs' });
+  const ok = await call(route.value.handler, 'POST', '/mcp-fleet/remove?lang=zh', { rowId: 'mcp-server-docs' });
   assert.equal(ok.status, 200);
   assert.equal(ok.payload.action, 'removed');
   assert.equal(calls.find((call_) => call_.op === 'remove').id, 'mcp-server-docs');
 
   const refusing = fakeContext({ entries: [{ entry: serverRow }], removeRefuses: true });
-  const refused = await call(refusing.route.value.handler, 'POST', '/mcp-console/remove?lang=zh', { rowId: 'mcp-server-docs' });
+  const refused = await call(refusing.route.value.handler, 'POST', '/mcp-fleet/remove?lang=zh', { rowId: 'mcp-server-docs' });
   assert.equal(refused.status, 400);
   assert.match(refused.payload.error, /本 profile 补丁插入的行/);
 });
 
 check('POST /restart and /probe reach the manager and refuse an unknown name', async () => {
   const { route, calls } = fakeContext({ servers: [{ name: 'docs', status: { state: 'failed', reason: 'gave-up' } }] });
-  const restarted = await call(route.value.handler, 'POST', '/mcp-console/restart?lang=zh', { name: 'docs' });
+  const restarted = await call(route.value.handler, 'POST', '/mcp-fleet/restart?lang=zh', { name: 'docs' });
   assert.equal(restarted.status, 200);
   assert.equal(calls.find((call_) => call_.op === 'restart').name, 'docs');
 
-  const probed = await call(route.value.handler, 'POST', '/mcp-console/probe?lang=zh', { name: 'docs' });
+  const probed = await call(route.value.handler, 'POST', '/mcp-fleet/probe?lang=zh', { name: 'docs' });
   assert.equal(probed.status, 200);
   assert.equal(probed.payload.result.ok, true);
   assert.equal(probed.payload.result.toolNames.length, 2);
 
-  const unknown = await call(route.value.handler, 'POST', '/mcp-console/probe?lang=zh', { name: 'nope' });
+  const unknown = await call(route.value.handler, 'POST', '/mcp-fleet/probe?lang=zh', { name: 'nope' });
   assert.equal(unknown.status, 400);
   assert.match(unknown.payload.error, /未找到名为 nope/);
 });
@@ -343,11 +343,11 @@ check('a profile without the manager, editor, or plugin manager still lists', as
       },
     },
   });
-  const { status, payload } = await call(route.value.handler, 'GET', '/mcp-console/list');
+  const { status, payload } = await call(route.value.handler, 'GET', '/mcp-fleet/list');
   assert.equal(status, 200);
   assert.deepEqual(payload.capabilities, { manager: false, probe: false, editor: false, pluginManager: false });
   assert.deepEqual(payload.rows, []);
-  const refused = await call(route.value.handler, 'POST', '/mcp-console/save?lang=en', { name: 'x', transport: 'stdio', command: 'y' });
+  const refused = await call(route.value.handler, 'POST', '/mcp-fleet/save?lang=en', { name: 'x', transport: 'stdio', command: 'y' });
   assert.equal(refused.status, 400);
   assert.match(refused.payload.error, /no configuration editor/);
   assert.equal(ctxCalls.length, 0);
@@ -355,10 +355,10 @@ check('a profile without the manager, editor, or plugin manager still lists', as
 
 check('an unknown route answers 404 with the requested language', async () => {
   const { route } = fakeContext({});
-  const zh = await call(route.value.handler, 'GET', '/mcp-console/nope?lang=zh');
+  const zh = await call(route.value.handler, 'GET', '/mcp-fleet/nope?lang=zh');
   assert.equal(zh.status, 404);
   assert.match(zh.payload.error, /未知接口/);
-  const en = await call(route.value.handler, 'GET', '/mcp-console/nope?lang=en');
+  const en = await call(route.value.handler, 'GET', '/mcp-fleet/nope?lang=en');
   assert.match(en.payload.error, /Unknown route/);
 });
 
@@ -373,7 +373,7 @@ check('status projection covers every managed state', async () => {
       { name: 'f-failed-cleanup', status: { state: 'failed', reason: 'cleanup', result: { closeConfirmed: false } } },
     ],
   });
-  const { payload } = await call(route.value.handler, 'GET', '/mcp-console/list');
+  const { payload } = await call(route.value.handler, 'GET', '/mcp-fleet/list');
   const states = Object.fromEntries(payload.rows.map((row) => [row.name, row.status.state]));
   assert.deepEqual(states, {
     'a-disabled': 'disabled',

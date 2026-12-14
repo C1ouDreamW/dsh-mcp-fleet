@@ -1,4 +1,4 @@
-# dsh-mcp-console bundle patch.
+# dsh-mcp-fleet bundle patch.
 #
 # One row, two halves:
 #   - the Host half (lib/index.js) serves the management API on the loopback
@@ -7,5 +7,5 @@
 #     lib/client.js, which registers the "MCP 控制台" page in the Settings
 #     sidebar.
 - insert:
-    - id: mcp-console
-      name: dsh-mcp-console
+    - id: mcp-fleet
+      name: dsh-mcp-fleet

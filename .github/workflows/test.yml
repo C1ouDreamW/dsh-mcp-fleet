@@ -1,0 +1,77 @@
+name: test
+
+# Runs the package's own suite: structure and manifest checks, then the Host
+# half's behaviour tests against a fake Cordis context. No DSH installation,
+# browser, network, or MCP child process is needed, and the package has no
+# runtime dependencies — so this job stays fast and needs no cache.
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The versions the running DSH 0.3 line accepts: 24.22.3 or newer in
+        # the 24.x line, or 26.13.1 or newer.
+        node: ['24.22.3', '26.13.1']
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Show the runtime actually used
+        run: node --version && npm --version
+
+      - name: Test
+        run: npm test
+
+  pack:
+    name: pack contents
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+
+      - name: The tarball must carry every runtime file
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e '
+            const [pack] = require("./pack.json");
+            const names = pack.files.map((file) => file.path);
+            const required = [
+              "package.json",
+              "cordis.patch.yml",
+              "lib/index.js",
+              "lib/client.js",
+              "locale/zh.json",
+              "locale/en.json",
+              "docs/DETAIL.md",
+              "icon.svg",
+              "README.md",
+              "LICENSE",
+            ];
+            const missing = required.filter((file) => !names.includes(file));
+            if (missing.length > 0) {
+              console.error("missing from the tarball:", missing.join(", "));
+              process.exit(1);
+            }
+            console.log(`all ${required.length} required files are packed (${names.length} total)`);
+          '

@@ -1,11 +1,22 @@
 {
-  "name": "dsh-mcp-console",
+  "name": "dsh-mcp-fleet",
   "version": "0.1.0",
   "description": "MCP server console for DeepSeek Harness 0.3.x: a Settings page that lists, adds, edits, toggles, probes, restarts, and removes MCP servers through ctx.mcpManager, ctx.configEditor, and ctx.pluginManager.",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
   "icon": "./icon.svg",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/C1ouDreamW/dsh-mcp-fleet.git"
+  },
+  "homepage": "https://github.com/C1ouDreamW/dsh-mcp-fleet#readme",
+  "bugs": {
+    "url": "https://github.com/C1ouDreamW/dsh-mcp-fleet/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "default": "./lib/index.js"
